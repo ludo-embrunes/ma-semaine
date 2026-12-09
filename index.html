@@ -83,6 +83,11 @@ label.n1 input{font:inherit;color:var(--ink);background:var(--bg);border:1px sol
 .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lock);flex:none}
 .sync[data-s="ok"]::before{background:var(--ok)}
 .sync[data-s="slow"]::before,.sync[data-s="err"]::before{background:var(--warn)}
+.pday{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.pday .lbl{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.pday blockquote{margin:0;font-family:var(--f-display);font-size:1.45rem;line-height:1.15;font-weight:700;text-wrap:balance}
+.pday .whyl{font-size:.88rem;color:var(--muted)}
+.plock{border:1px dashed var(--muted);border-radius:14px;padding:12px 16px;color:var(--muted);font-size:.9rem;margin-bottom:12px}
 .cd{font-family:var(--f-display);font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent);margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:inherit;font-size:.85rem;font-weight:600;border-radius:999px;border:1px solid currentColor;background:transparent;color:var(--bg);padding:6px 12px;cursor:pointer}
@@ -229,7 +234,7 @@ const PLAN = {
     S("13:15","14:00","travel","Préparation + trajet"),
     S("14:00","18:00","taf","Agence",{note:"Gourdes 1 et 2."}),
     S("18:00","18:20","ecom","Ecom rapide à l'agence · 20 min",{note:"Uniquement le point 1 : les pubs du jour."}),
-    S("18:30","20:30","boxe","Boxe",{note:"Gourde 3."}),
+    S("18:30","20:30","boxe","Boxe",{note:"Sac prêt dès le matin. L'excuse arrive vers 17h : tu ne l'écoutes pas. Gourde 3."}),
     S("20:30","21:00","travel","Retour maison"),
     S("21:00","21:30","eat","Dîner"),
     S("21:30","21:50","prep","Repas de demain prêt"),
@@ -249,7 +254,7 @@ const PLAN = {
     S("12:30","14:00","ecom","Bloc ecom profond · 1h30",{ladder:true}),
     S("14:00","18:00","taf","Agence, après-midi",{note:"Gourde 2 finie avant 16h."}),
     S("18:00","18:50","ecom","Formation ecom à l'agence · 50 min",{note:"Vidéos de formation, un peu de pratique si besoin. Pas de testing."}),
-    S("19:00","21:00","boxe","Boxe",{note:"Gourde 3."}),
+    S("19:00","21:00","boxe","Boxe",{note:"Tu es déjà sur place à 18h50 : pas de détour par chez toi, pas d'excuse. Gourde 3."}),
     S("21:00","21:30","travel","Retour maison"),
     S("21:30","22:00","eat","Dîner"),
     S("22:00","22:15","care","Douche",{note:"Pas de repas à préparer : samedi tu déjeunes chez toi."}),
@@ -352,10 +357,118 @@ function renderDays(){
   });
 }
 
+/* Phrase du jour : se débloque après la 1re étape cochée, différente chaque jour jusqu'au 1er juillet */
+const PH = {
+boxe:[
+"La flemme ne vient pas de tes jambes, elle vient de ton téléphone. Ce soir, tu boxes.",
+"Tu n'as jamais regretté une séance de boxe. Tu as regretté toutes celles que tu as sautées.",
+"Ce soir, l'excuse va arriver vers 17h. Tu la connais déjà. Tu ne l'écoutes pas.",
+"« Je boxe. » Tu aimes le dire. Ce soir, fais en sorte que ce soit encore vrai.",
+"Rentrer chez toi au lieu de boxer, c'est gâcher ta soirée deux fois : pas de boxe, et rien de productif à la place.",
+"Après la boxe, tu fais tout bien. Ce soir, c'est toi qui lances l'engrenage.",
+"Ton niveau ne t'attend pas. Chaque séance sautée, quelqu'un en face progresse.",
+"Les abdos visibles de juillet se gagnent aussi sur le ring : deux heures de boxe, c'est ta meilleure séance de sèche de la semaine.",
+"Fatigué ? Tu sors toujours de la boxe plus frais que tu n'y es entré.",
+"Le sparring, c'est là que tu vois qui tu es. Pas sur TikTok.",
+"Personne ne parle d'un mec qui avait la flemme. Sois celui qui y va quand même.",
+"Tu n'as pas besoin d'avoir envie. Tu as juste besoin de mettre tes gants.",
+"Ton sac est prêt depuis ce matin. Ton seul travail ce soir : ne pas le ramener à la maison sans l'avoir ouvert.",
+"« La discipline, c'est faire ce que tu détestes comme si tu l'aimais. » Attribuée à Mike Tyson. Toi, tu aimes la boxe : tu n'as même pas cette excuse.",
+"Les dix premières minutes sont les plus dures. Après, tu es chez toi.",
+"La boxe, c'est ta santé mentale. Les soirs où tu n'y vas pas, tu le sens dès le lendemain.",
+"Chaque excuse que tu acceptes ce soir, tu la réutiliseras la semaine prochaine. Coupe-la maintenant.",
+"Pense à ta tête en sortant : pleine satisfaction. Elle est à deux heures de toi.",
+"« Je n'ai pas le temps » : faux. La boxe est dans ton planning. C'est ta flemme qui n'y a pas sa place.",
+"Tu veux être quelqu'un qui tient parole. Commence par celle que tu t'es donnée pour ce soir.",
+"Un champion n'a pas plus envie que toi. Il y va quand même.",
+"« Je détestais chaque minute d'entraînement, mais je me disais : n'abandonne pas. » Attribuée à Mohamed Ali. Toi, tu as juste à passer la porte.",
+"Le froid, la fatigue, la pluie : la salle est chauffée et tes potes y sont. Plus d'excuse.",
+"Le canapé ne t'a jamais rendu meilleur. Le ring, si.",
+"Ce soir, entre la boxe et TikTok, une seule des deux te rapproche de juillet.",
+"Ton corps de juin se construit les soirs où tu n'avais pas envie.",
+"Tu as déjà dit oui à la boxe en l'écrivant dans ton planning. Ce soir, tu tiens juste ta parole.",
+"Tu te sais au-dessus de la moyenne. La moyenne, elle, reste chez elle ce soir.",
+"Deux heures de boxe : des centaines de calories brûlées et la tête vidée. Rien d'autre ne t'offre ça ce soir.",
+"La flemme dure dix minutes. La fierté d'y être allé dure toute la soirée."],
+salle:[
+"Aujourd'hui, un bloc ecom à 12h30 et une séance à 18h15. Les deux, pas l'un des deux.",
+"25 tractions. Ton record est à 22-23. Chaque séance compte pour les deux ou trois qui manquent.",
+"Ton prime d'avril-juin n'est pas un souvenir, c'est un objectif. Il se reconstruit séance après séance.",
+"4,2 k€ en une journée : tu l'as déjà fait. Ton bloc de midi, c'est là que tu le refais.",
+"Le midi, la pause reste une pause. Pas une sieste qui mange ton bloc ecom.",
+"Tes abdos de juillet se décident à 16h. Un fruit, rien d'autre.",
+"20 000 € de bénéfice en un mois. Ça commence par une tâche n°1 bien faite aujourd'hui.",
+"La séance d'aujourd'hui, personne ne la verra. Le résultat, tout le monde le verra cet été.",
+"Les vacances que tu as promises à ta copine se paient avec des journées comme celle-là.",
+"Tu ne quittes pas l'agence en rêvant. Tu la quittes en testant 10 à 15 produits par mois.",
+"Pas besoin d'être motivé pour pousser. Il faut juste être là à 18h15.",
+"Un mec lambda rentre chez lui après le travail. Toi, tu vas à la salle.",
+"Chaque produit testé est un ticket. Plus tu en joues, plus le winner arrive vite.",
+"La fatigue de 18h ment. Après l'échauffement, elle a disparu.",
+"Ta tâche n°1 de demain doit être écrite avant 22h10. Tu sais que je vais te la demander.",
+"Le scroll ne t'a jamais rapporté un euro. Ton bloc du soir, si.",
+"Tu veux qu'on parle de toi. On parle de ceux qui tiennent, pas de ceux qui commencent.",
+"Pâtes, poulet, pas d'écart : la sèche est ennuyeuse, c'est pour ça qu'elle marche.",
+"Une belle voiture ne s'achète pas avec des intentions.",
+"Aujourd'hui, fais une chose de plus que prévu. Juste une.",
+"L'expatriation commence ici : dans ce bloc ecom, entre deux demi-journées d'agence.",
+"Ton corps est déjà athlétique. Le haut niveau, c'est l'écart entre bien et excellent.",
+"Tu n'as pas besoin de plus de temps. Tu as besoin de ne plus en perdre le soir.",
+"Ce que tu fais quand personne ne regarde, c'est ce que tout le monde verra en juillet.",
+"Chaque semaine à 100 %, c'est une preuve de plus que tu n'es pas comme les autres.",
+"Tes parents, ta copine, tes amis : tu leur as dit que tu le ferais. Aujourd'hui compte.",
+"Les winners ne se trouvent pas, ils se cherchent. 90 minutes ce midi.",
+"Trois litres d'eau aujourd'hui. Ton corps et ta tête tournent mieux quand tu les arroses.",
+"La salle à 18h15, c'est le seul rendez-vous de ta journée que personne ne peut annuler à ta place.",
+"Une journée gagnée, c'est un petit pas. Deux cents journées gagnées, c'est ta vie qui change."],
+samedi:[
+"Pesée et photo ce matin : même endroit, même lumière. Le miroir ne ment pas.",
+"Ce matin tu travailles, cet après-midi tu récupères. La récupération fait partie du plan.",
+"Repos ne veut pas dire six heures de TikTok. Repose ton corps, pas ton ambition.",
+"Coup d'œil aux pubs à midi, 15 minutes. Elles tournent même quand tu te reposes.",
+"Tu sors ce soir ? Tant mieux. Décide maintenant ce que tu bois et ce que tu manges.",
+"Une semaine de plus de faite. Regarde ton score : il dit la vérité.",
+"Ta copine mérite le meilleur de toi aujourd'hui, pas ce qu'il en reste.",
+"Le week-end, les autres décrochent. Toi, tu recharges pour lundi.",
+"Abdos visibles en juillet : chaque samedi, la photo te dit si tu y vas.",
+"Profite. Tu l'as gagné si ta semaine est à 100 %. Sinon, tu sais ce qui t'attend lundi.",
+"Un vrai repos rend la semaine suivante plus forte. Dors bien ce soir.",
+"Les vacances de cet été, tu les imagines ? Garde l'image en tête toute la semaine."],
+dimanche:[
+"45 minutes ce soir pour préparer ta semaine. Elles t'en feront gagner des heures.",
+"Mets tes objectifs à jour ce soir. Un chiffre honnête vaut mieux qu'une bonne impression.",
+"Choisis tes 3 priorités ecom de la semaine. Pas dix. Trois.",
+"Repas de lundi et mardi prêts ce soir : la sèche se gagne aussi le dimanche.",
+"Lundi matin, tu as trois heures libres. Décide ce soir de ce que tu en fais.",
+"Regarde ta semaine passée sans te mentir. Qu'est-ce qui t'a fait lâcher ? Prévois-le.",
+"Demain soir, boxe. Prépare ton sac ce soir : l'excuse aura moins de prise.",
+"Repose-toi vraiment aujourd'hui. Demain, on attaque.",
+"La semaine prochaine se gagne ce soir, quand tu la prépares.",
+"Encore une semaine à 100 % et tu ne seras déjà plus celui du mois dernier.",
+"Profite de ta copine et de tes potes. C'est aussi pour eux que tu fais tout ça.",
+"Écris ta tâche n°1 de lundi avant de dormir. Lundi, tu démarres sans réfléchir."]
+};
+const WHYS = ["Une belle vie.","20 000 € de bénéfice net en un mois avant le 1er juillet.","Quitter l'agence et t'expatrier.","Une belle voiture.","De vraies vacances avec ta copine cet été, payées par le dropshipping.","Ne plus être un mec lambda.","Être quelqu'un dont on parle, quelqu'un qui manque quand il n'est pas là.","Prouver à tes parents que tu avais raison.","Prouver à ta copine que tu tiens parole.","Prouver à tes amis que tu fais ce que tu dis.","4,2 k€ en une journée : tu sais faire.","Des abdos visibles cet été.","25 tractions d'affilée.","Garder ton niveau en boxe.","Ton estime de toi.","Ton temps, que tu ne récupéreras jamais.","Tenir 100 % de ta semaine.","10 à 15 produits testés par mois.","Comprendre le scale, pour de bon.","Être au-dessus de la moyenne, et le prouver."];
+const PSTART = new Date(2026, 11, 10);
+function dayType(d){ const w = d.getDay(); return (w===1||w===5) ? "boxe" : (w===6 ? "samedi" : (w===0 ? "dimanche" : "salle")); }
+function phraseOf(d){
+  const day = new Date(d); day.setHours(0,0,0,0); const t = dayType(day);
+  let k = 0; const c = new Date(PSTART); while(c < day){ if(dayType(c)===t) k++; c.setDate(c.getDate()+1); }
+  const idx = Math.max(0, Math.round((day - PSTART)/86400000));
+  const pool = PH[t];
+  return { p: pool[k % pool.length], w: WHYS[(idx + Math.floor(k / pool.length) * 7) % WHYS.length] };
+}
+function phraseCard(){
+  if(sel !== today.getDay()) return "";
+  if(doneOf(sel) < 1) return '<div class="plock">Coche ta première étape : ta phrase du jour se débloque.</div>';
+  const ph = phraseOf(today);
+  return '<div class="pday"><span class="lbl">Ta phrase du jour · J-'+daysLeft()+'</span><blockquote>'+esc(ph.p)+'</blockquote><span class="whyl">Pourquoi : '+esc(ph.w)+'</span></div>';
+}
+
 function renderNow(){
   const box = document.getElementById("nowbox"); const plan = PLAN[sel]; const n = doneOf(sel);
   if(n>=plan.length){
-    box.innerHTML = '<div class="done-day"><h2>Journée bouclée</h2><p class="sub">Tout est fait. C\'est comme ça qu\'on gagne une semaine.</p></div>'; return;
+    box.innerHTML = phraseCard() + '<div class="done-day"><h2>Journée bouclée</h2><p class="sub">Tout est fait. C\'est comme ça qu\'on gagne une semaine.</p></div>'; return;
   }
   const s = plan[n]; const m = M[s.c];
   let late = "";
@@ -364,7 +477,7 @@ function renderNow(){
     let should = -1; plan.forEach((x,i)=>{ if(mins(x.t)<=now) should=i; });
     if(should>n) late = '<div class="late">Il est '+String(today.getHours()).padStart(2,"0")+'h'+String(today.getMinutes()).padStart(2,"0")+' : tu devrais être sur « '+plan[should].title+' ». Termine celle-ci vite, ou coche ce qui est fait.</div>';
   }
-  box.innerHTML = '<div class="now"><span class="lbl">Étape '+(n+1)+' sur '+plan.length+' · '+m.l+' · <span class="mono">'+s.t+(s.e?' → '+s.e:'')+'</span></span><h2>'+s.title+'</h2><div class="motiv">'+m.w+'</div>'+late+'<div class="btns"><button class="btn btn-main" id="go" type="button">C\'est fait</button></div></div>';
+  box.innerHTML = phraseCard() + '<div class="now"><span class="lbl">Étape '+(n+1)+' sur '+plan.length+' · '+m.l+' · <span class="mono">'+s.t+(s.e?' → '+s.e:'')+'</span></span><h2>'+s.title+'</h2><div class="motiv">'+m.w+'</div>'+late+'<div class="btns"><button class="btn btn-main" id="go" type="button">C\'est fait</button></div></div>';
   document.getElementById("go").addEventListener("click",()=>{ setDone(sel,n+1); render(); });
 }
 
@@ -410,7 +523,7 @@ function daysLeft(){ const t = new Date(); t.setHours(0,0,0,0); return Math.max(
 const HITS = {
   ecom:{l:"Ecom", t:()=>["Tu veux 20 000 € de bénéfice net en un mois avant le 1er juillet. Il reste "+daysLeft()+" jours.","Tu as déjà fait 4,2 k€ en une seule journée avec les gouttes bronzantes. Tu sais faire, ce n'est pas la question. La question, c'est le volume : 10 à 15 produits testés par mois.","Chaque bloc ecom sauté, c'est un test en moins, donc un winner en moins. Ton expatriation, ta voiture, les vacances promises à ta copine : tout passe par ce bloc. Pas demain. Celui-là."], a:"Ouvre ta tâche n°1. 10 minutes. Go."},
   salle:{l:"Salle", t:()=>["Tu veux retrouver ton prime d'avril-juin : abdos visibles et 25 tractions d'affilée. Ton record est à 22-23. Tu n'en es pas loin, et ça ne viendra pas tout seul.","Une séance sautée ne se rattrape jamais. Tu n'as pas à avoir envie, tu as à y aller."], a:"Sac sur l'épaule, direct à la salle. Tu commences par l'échauffement, le reste suit."},
-  boxe:{l:"Boxe", t:()=>["Tu sais ce que tu ressens après une bonne séance : une pleine satisfaction. Ça lance l'engrenage, et après tu fais tout ce que tu dois faire.","Tu l'as dit toi-même : quand tu rentres chez toi au lieu de boxer, tu ne fais même rien de productif. Tu gâches ta soirée deux fois. Ton niveau et ton sparring ne se gardent pas depuis le canapé."], a:"Tu y vas. Même fatigué. Surtout fatigué."},
+  boxe:{l:"Boxe", t:()=>["La flemme et les excuses, c'est toujours la même histoire, et tu la connais par cœur. Elles ne décident pas à ta place.","Tu sais ce que tu ressens après une bonne séance : une pleine satisfaction. Ça lance l'engrenage, et après tu fais tout ce que tu dois faire.","Tu l'as dit toi-même : quand tu rentres chez toi au lieu de boxer, tu ne fais même rien de productif. Tu gâches ta soirée deux fois. Ton niveau et ton sparring ne se gardent pas depuis le canapé."], a:"Tu y vas. Même fatigué. Surtout fatigué."},
   seche:{l:"Bouffe", t:()=>["Ce qui te fait craquer, tu le sais : la fatigue, l'ennui, les soirées. Pas la faim.","Ton plan est simple : petit-déjeuner autour de 400 kcal, pâtes-poulet le midi (environ 700 kcal), un fruit à 16h, pâtes-poulet le soir. Tu manges ce qui est prévu, rien d'autre. Les abdos visibles se gagnent dans l'assiette.","Sortir avec tes potes, oui. Mais tu décides avant ce que tu bois et ce que tu manges, pas sur place."], a:"Un grand verre d'eau et 10 minutes. Si l'envie est encore là après, c'est l'ennui, pas la faim."},
   tel:{l:"Téléphone", t:()=>["TikTok et Instagram, c'est ton calvaire, tu l'as dit toi-même. Le soir, ils te volent des soirées entières.","Pendant que tu scrolles, quelqu'un d'autre teste le produit que tu aurais pu trouver. Être quelqu'un dont on parle, ça ne se fait pas en regardant les autres le faire.","Le midi, ta pause reste une pause : 20 minutes de téléphone maximum, et pas de sieste qui déborde sur ton bloc ecom."], a:"Téléphone dans une autre pièce, en mode concentration. Maintenant."},
   sommeil:{l:"Sommeil", t:()=>["Au lit à 23h. Chaque demi-heure volée le soir sur ton téléphone, tu la paies le lendemain : séance moins bonne, ecom moins net, et la fatigue qui te fait craquer sur la bouffe.","Tu t'es imposé 100 %. Ça commence ici."], a:"Écran coupé, étirements, lumière éteinte à 23h."},
