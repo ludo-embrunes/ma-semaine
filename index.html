@@ -83,6 +83,27 @@ label.n1 input{font:inherit;color:var(--ink);background:var(--bg);border:1px sol
 .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lock);flex:none}
 .sync[data-s="ok"]::before{background:var(--ok)}
 .sync[data-s="slow"]::before,.sync[data-s="err"]::before{background:var(--warn)}
+.cd{font-family:var(--f-display);font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em;color:var(--accent);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:.85rem;font-weight:600;border-radius:999px;border:1px solid currentColor;background:transparent;color:var(--bg);padding:6px 12px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hit{display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--accent);padding-left:12px}
+.hit p{margin:0}
+.hit .act{font-weight:700;color:var(--accent)}
+details.why{border:1px solid currentColor;border-radius:10px;padding:10px 12px}
+details.why summary{cursor:pointer;font-family:var(--f-display);font-size:1.2rem;text-transform:uppercase;letter-spacing:.03em}
+details.why ul{margin-top:10px}
+.goals{display:flex;flex-direction:column;gap:14px}
+.goal{display:flex;flex-direction:column;gap:6px}
+.goal .gh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.goal .gt{font-weight:600}
+.goal .gv{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.goal .gbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.goal .gbar i{display:block;height:100%;background:var(--accent)}
+.goal .gbar i.full{background:var(--ok)}
+.goal .gin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.goal input{font:inherit;width:120px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.goal select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 @media (prefers-reduced-motion:no-preference){.now{transition:background .2s}}
 </style>
 
@@ -114,16 +135,33 @@ label.n1 input{font:inherit;color:var(--ink);background:var(--bg);border:1px sol
 
   <section class="sec" id="secbox" hidden>
     <h2>Tu m'as demandé d'être sec. Le voilà.</h2>
-    <p>Tu as décidé ce planning à froid, quand tu avais la tête claire. Ce que tu ressens maintenant, c'est une émotion. Elle passe. Le planning reste.</p>
-    <ul>
-      <li><b>L'argent.</b> Tu dois gagner beaucoup d'argent. Personne ne viendra le faire à ta place. Chaque bloc ecom que tu sautes, c'est un test de moins, donc un winner de moins.</li>
-      <li><b>C'est maintenant que ça compte.</b> Continuer quand t'as envie, tout le monde sait faire. La différence se fait aujourd'hui, pas les jours faciles.</li>
-      <li><b>Ton corps.</b> Tu veux la meilleure condition physique et finir ta sèche. Une séance ratée ne se rattrape pas, un écart non plus.</li>
-      <li><b>La boxe.</b> Tu aimes ça, t'aimes dire que tu boxes, et ton niveau ne se garde pas tout seul.</li>
-      <li><b>Le temps.</b> C'est ta ressource la plus précieuse. Celle d'aujourd'hui, tu ne la récupères jamais.</li>
-    </ul>
-    <p><b>Ce que tu fais là, tout de suite :</b> un grand verre d'eau, 2 minutes debout, puis tu ouvres l'étape en cours et tu fais seulement les 10 premières minutes. Pas plus. Juste commencer.</p>
+    <p class="cd" id="countdown"></p>
+    <p>Tu as décidé tout ça à froid, la tête claire. Ce que tu ressens là, c'est une émotion : la fatigue, l'ennui ou ton téléphone. Ça passe. Le 1er juillet, lui, ne bouge pas.</p>
+    <p><b>Sur quoi tu lâches, là ?</b></p>
+    <div class="chips" id="chips" role="group" aria-label="Choisis ce que tu es en train de lâcher"></div>
+    <div class="hit" id="hit" aria-live="polite"></div>
+    <details class="why" id="whybox">
+      <summary>Mon gros WHY</summary>
+      <ul>
+        <li><b>Une belle vie.</b> Et tu sais que pour ça, il te faut beaucoup d'argent.</li>
+        <li><b>20 000 € de bénéfice net en un mois</b> avant le 1er juillet, soit environ 100 000 € de chiffre d'affaires à 20 % de marge.</li>
+        <li><b>Quitter l'agence et t'expatrier</b>, dès que l'ecom est stable et que tu as compris comment on scale.</li>
+        <li><b>Une belle voiture.</b></li>
+        <li><b>Rendre ta copine heureuse.</b> Cet été, de vraies vacances, loin, payées avec l'argent du dropshipping. Tu le lui as dit. Tu tiens parole.</li>
+        <li><b>Ne plus être un mec lambda.</b> Être quelqu'un. Qu'on dise « lui, je le connais ». Que quand tu n'es pas là, il manque quelque chose.</li>
+        <li><b>Prouver</b> à tes parents, à ta copine, à tes amis, et à tous ceux à qui tu as dit un jour que tu allais le faire.</li>
+        <li><b>Le prix si rien ne change :</b> énormément de temps perdu et beaucoup d'estime de toi. Tu te sais au-dessus de la moyenne. Rester dans la moyenne te ferait très mal.</li>
+        <li><b>La preuve que tu sais faire :</b> 4,2 k€ en une seule journée avec les gouttes bronzantes. Tu l'as déjà fait. Refais-le, en plus grand.</li>
+      </ul>
+    </details>
+    <p><b>Maintenant :</b> un grand verre d'eau, ton téléphone dans une autre pièce, et les 10 premières minutes de l'étape en cours. Juste commencer.</p>
     <button class="btn btn-main" id="secclose" type="button" style="align-self:flex-start;background:var(--accent);color:var(--accent-ink)">OK, j'y retourne</button>
+  </section>
+
+  <section class="card" aria-labelledby="gtitle">
+    <h2 id="gtitle">Objectifs au 1er juillet</h2>
+    <p class="sub" id="gsub">Mets tes chiffres à jour chaque dimanche. Ça prend 2 minutes et tu vois si tu avances vraiment.</p>
+    <div class="goals" id="goals"></div>
   </section>
 
   <section class="card">
@@ -230,7 +268,7 @@ const PLAN = {
   ],
   0:[
     S("10:30","10:45","ecom","Coup d'œil pubs · 15 min",{prop:true}),
-    S("17:00","17:45","week","Préparer la semaine · 45 min",{prop:true,note:"Courses + repas de lundi et mardi d'avance. Tu choisis les 3 priorités ecom de la semaine. Ça libère 20 min chaque soir."}),
+    S("17:00","17:45","week","Préparer la semaine · 45 min",{prop:true,note:"Courses + repas de lundi et mardi d'avance. Tu choisis les 3 priorités ecom de la semaine. Tu mets à jour tes objectifs au 1er juillet (en bas de la page). Ça libère 20 min chaque soir."}),
     S("17:45","","rest","Repos")
   ]
 };
@@ -251,7 +289,7 @@ const SYNC = {ok:"Sauvegardé en ligne : téléphone et ordi à jour", wait:"Con
 function setSync(s){ const el = document.getElementById("sync"); if(el){ el.textContent = SYNC[s]; el.dataset.s = s; } }
 async function flush(dt){
   if(!col || !ready || busy.has(dt)) return; busy.add(dt);
-  try{ while(dirty.has(dt)){ dirty.delete(dt); const body = {}; FIELDS.forEach(f=>{ if(days[dt] && days[dt][f]!==undefined) body[f]=days[dt][f]; }); await col.doc(dt).set(body); } setSync("ok"); }
+  try{ while(dirty.has(dt)){ dirty.delete(dt); const body = Object.assign({}, days[dt]||{}); await col.doc(dt).set(body); } setSync("ok"); }
   catch(e){ dirty.add(dt); setSync("err"); }
   finally{ busy.delete(dt); }
 }
@@ -262,9 +300,11 @@ const store = {
 function mergeRemote(remote, queue){
   new Set([...Object.keys(remote), ...Object.keys(days)]).forEach(dt=>{
     const r = remote[dt]||{}, l = days[dt]||{};
-    const m = { done: Math.max(+r.done||0, +l.done||0), water: Math.max(+r.water||0, +l.water||0), n1: r.n1||l.n1||"", n1next: r.n1next||l.n1next||"" };
+    const m = /^\d{4}-\d{2}-\d{2}$/.test(dt)
+      ? { done: Math.max(+r.done||0, +l.done||0), water: Math.max(+r.water||0, +l.water||0), n1: r.n1||l.n1||"", n1next: r.n1next||l.n1next||"" }
+      : Object.assign({}, l, r);
     days[dt] = m;
-    if(queue && FIELDS.some(f=>(r[f]||0)!==(m[f]||0))) dirty.add(dt);
+    if(queue && new Set([...Object.keys(r), ...Object.keys(m)]).size && [...new Set([...Object.keys(r), ...Object.keys(m)])].some(f=>(r[f]??"")!==(m[f]??""))) dirty.add(dt);
   });
   saveLocal();
 }
@@ -364,9 +404,68 @@ function renderScore(){
   document.getElementById("streak").textContent = streak;
 }
 
-function render(){ renderDays(); renderNow(); renderExtras(); renderList(); renderScore(); }
+/* Échéance, coups secs par action, objectifs */
+const DEADLINE = new Date(2027, 6, 1);
+function daysLeft(){ const t = new Date(); t.setHours(0,0,0,0); return Math.max(0, Math.round((DEADLINE - t) / 86400000)); }
+const HITS = {
+  ecom:{l:"Ecom", t:()=>["Tu veux 20 000 € de bénéfice net en un mois avant le 1er juillet. Il reste "+daysLeft()+" jours.","Tu as déjà fait 4,2 k€ en une seule journée avec les gouttes bronzantes. Tu sais faire, ce n'est pas la question. La question, c'est le volume : 10 à 15 produits testés par mois.","Chaque bloc ecom sauté, c'est un test en moins, donc un winner en moins. Ton expatriation, ta voiture, les vacances promises à ta copine : tout passe par ce bloc. Pas demain. Celui-là."], a:"Ouvre ta tâche n°1. 10 minutes. Go."},
+  salle:{l:"Salle", t:()=>["Tu veux retrouver ton prime d'avril-juin : abdos visibles et 25 tractions d'affilée. Ton record est à 22-23. Tu n'en es pas loin, et ça ne viendra pas tout seul.","Une séance sautée ne se rattrape jamais. Tu n'as pas à avoir envie, tu as à y aller."], a:"Sac sur l'épaule, direct à la salle. Tu commences par l'échauffement, le reste suit."},
+  boxe:{l:"Boxe", t:()=>["Tu sais ce que tu ressens après une bonne séance : une pleine satisfaction. Ça lance l'engrenage, et après tu fais tout ce que tu dois faire.","Tu l'as dit toi-même : quand tu rentres chez toi au lieu de boxer, tu ne fais même rien de productif. Tu gâches ta soirée deux fois. Ton niveau et ton sparring ne se gardent pas depuis le canapé."], a:"Tu y vas. Même fatigué. Surtout fatigué."},
+  seche:{l:"Bouffe", t:()=>["Ce qui te fait craquer, tu le sais : la fatigue, l'ennui, les soirées. Pas la faim.","Ton plan est simple : petit-déjeuner autour de 400 kcal, pâtes-poulet le midi (environ 700 kcal), un fruit à 16h, pâtes-poulet le soir. Tu manges ce qui est prévu, rien d'autre. Les abdos visibles se gagnent dans l'assiette.","Sortir avec tes potes, oui. Mais tu décides avant ce que tu bois et ce que tu manges, pas sur place."], a:"Un grand verre d'eau et 10 minutes. Si l'envie est encore là après, c'est l'ennui, pas la faim."},
+  tel:{l:"Téléphone", t:()=>["TikTok et Instagram, c'est ton calvaire, tu l'as dit toi-même. Le soir, ils te volent des soirées entières.","Pendant que tu scrolles, quelqu'un d'autre teste le produit que tu aurais pu trouver. Être quelqu'un dont on parle, ça ne se fait pas en regardant les autres le faire.","Le midi, ta pause reste une pause : 20 minutes de téléphone maximum, et pas de sieste qui déborde sur ton bloc ecom."], a:"Téléphone dans une autre pièce, en mode concentration. Maintenant."},
+  sommeil:{l:"Sommeil", t:()=>["Au lit à 23h. Chaque demi-heure volée le soir sur ton téléphone, tu la paies le lendemain : séance moins bonne, ecom moins net, et la fatigue qui te fait craquer sur la bouffe.","Tu t'es imposé 100 %. Ça commence ici."], a:"Écran coupé, étirements, lumière éteinte à 23h."},
+  taf:{l:"Agence", t:()=>["L'agence finance tes tests jusqu'à ce que l'ecom te permette de partir. Tu partiras dès que c'est stable et que tu as compris le scale.","D'ici là, tu fais ton travail bien et sans traîner. Chaque minute perdue ici déborde sur ton temps ecom."], a:"Une tâche, finie, puis la suivante."}
+};
+const CAT2HIT = {ecom:"ecom", week:"ecom", salle:"salle", boxe:"boxe", eat:"seche", prep:"seche", taf:"taf", travel:"taf", sleep:"sommeil", rest:"sommeil", stretch:"sommeil", care:"sommeil", wake:"sommeil"};
+let hitSel = null;
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function renderHit(){
+  document.getElementById("countdown").textContent = "J-" + daysLeft() + " avant le 1er juillet";
+  const chips = document.getElementById("chips"); chips.innerHTML = "";
+  Object.entries(HITS).forEach(([k,h])=>{ const b = document.createElement("button"); b.type="button"; b.textContent = h.l; b.setAttribute("aria-pressed", String(k===hitSel)); b.addEventListener("click",()=>{ hitSel = k; renderHit(); }); chips.appendChild(b); });
+  const h = HITS[hitSel]; document.getElementById("hit").innerHTML = h.t().map(p=>"<p>"+esc(p)+"</p>").join("") + '<p class="act">'+esc(h.a)+'</p>';
+}
+const GOALS = [
+  {id:"profit", t:"Meilleur bénéfice net sur un mois", unit:" €", target:20000, from:"À remplir le premier dimanche"},
+  {id:"ca", t:"Meilleur chiffre d'affaires sur un mois", unit:" €", target:100000, from:"Record : 4,2 k€ en une journée (gouttes bronzantes)"},
+  {id:"tests", t:"Produits testés ce mois-ci", unit:"", target:10, from:"Cible 10 à 15 par mois"},
+  {id:"tractions", t:"Tractions d'affilée", unit:"", target:25, from:"Départ : 22-23 (record)"},
+  {id:"score", t:"Score de la semaine dans l'appli", unit:" %", target:100, auto:true, from:"Calculé tout seul"},
+  {id:"sparring", t:"Séances de sparring ce mois-ci", unit:"", target:4, from:"Ajout proposé : 1 par semaine"},
+  {id:"abdos", t:"Abdos visibles sur la photo du samedi", yesno:true, from:"Même endroit, même lumière, chaque samedi"},
+  {id:"poids", t:"Poids du samedi matin", unit:" kg", target:null, from:"Départ : 65 kg. Pas de cible : c'est le miroir qui juge"}
+];
+function weekPct(){ let tot=0, d=0; ORDER.forEach(dow=>{ tot+=PLAN[dow].length; d+=Math.min(doneOf(dow),PLAN[dow].length); }); return Math.round(100*d/tot); }
+function fmt(n){ return Number(n).toLocaleString("fr-FR"); }
+function renderGoals(){
+  const box = document.getElementById("goals"); box.innerHTML = "";
+  GOALS.forEach(g=>{
+    const raw = g.auto ? weekPct() : store.get("g_"+g.id+":goals", "");
+    const upd = store.get("u_"+g.id+":goals", "");
+    const el = document.createElement("div"); el.className = "goal";
+    let val, pct = null;
+    if(g.yesno){ val = raw==="oui" ? "Oui" : (raw==="non" ? "Pas encore" : "—"); pct = raw==="oui" ? 100 : 0; }
+    else { const n = parseFloat(String(raw).replace(",", ".")); val = isNaN(n) ? "—" : fmt(n)+g.unit; if(g.target && !isNaN(n)) pct = Math.min(100, Math.round(100*n/g.target)); else if(g.target) pct = 0; }
+    const tgt = g.yesno ? "Oui" : (g.target ? fmt(g.target)+g.unit : "le miroir");
+    let input = "";
+    if(g.yesno) input = '<label for="gi_'+g.id+'">Cette semaine</label><select id="gi_'+g.id+'"><option value="">—</option><option value="oui"'+(raw==="oui"?" selected":"")+'>Oui</option><option value="non"'+(raw==="non"?" selected":"")+'>Pas encore</option></select>';
+    else if(!g.auto) input = '<label for="gi_'+g.id+'">Où tu en es</label><input id="gi_'+g.id+'" inputmode="decimal" value="'+esc(raw)+'" placeholder="ton chiffre">';
+    el.innerHTML = '<div class="gh"><span class="gt">'+esc(g.t)+'</span><span class="gv">'+esc(val)+' / '+esc(tgt)+'</span></div>'
+      + (pct!==null ? '<div class="gbar"><i class="'+(pct>=100?'full':'')+'" style="width:'+pct+'%"></i></div>' : '')
+      + '<div class="gin">'+input+'<span>'+esc(g.from)+(upd?' · mis à jour le '+esc(upd):'')+'</span></div>';
+    const inp = el.querySelector("#gi_"+g.id);
+    if(inp) inp.addEventListener("change", e=>{ store.set("g_"+g.id+":goals", e.target.value.trim()); store.set("u_"+g.id+":goals", new Date().toLocaleDateString("fr-FR")); renderGoals(); });
+    box.appendChild(el);
+  });
+  document.getElementById("gsub").textContent = "J-"+daysLeft()+". Mets tes chiffres à jour chaque dimanche : 2 minutes pour voir si tu avances vraiment.";
+}
+
+function render(){ renderDays(); renderNow(); renderExtras(); renderList(); renderScore(); renderGoals(); }
 document.getElementById("undo").addEventListener("click",()=>{ const n=doneOf(sel); if(n>0){ setDone(sel,n-1); render(); }});
-document.getElementById("demotiv").addEventListener("click",()=>{ const s=document.getElementById("secbox"); s.hidden=false; s.scrollIntoView({behavior:"smooth",block:"start"}); });
+document.getElementById("demotiv").addEventListener("click",()=>{
+  const s=document.getElementById("secbox"); const plan = PLAN[sel]; const cur = plan[Math.min(doneOf(sel), plan.length-1)];
+  hitSel = CAT2HIT[cur.c] || "ecom"; renderHit(); document.getElementById("whybox").open = false;
+  s.hidden=false; s.scrollIntoView({behavior:"smooth",block:"start"}); });
 document.getElementById("secclose").addEventListener("click",()=>{ document.getElementById("secbox").hidden=true; window.scrollTo({top:0,behavior:"smooth"}); });
 render();
 setSync("local");
