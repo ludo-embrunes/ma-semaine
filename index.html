@@ -1,0 +1,377 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ma semaine"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#15202b"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Ma semaine, dans l'ordre</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout : une colonne façon feuille de route de vestiaire — onglets jours en haut, l'étape en cours en grand, puis la liste verrouillée. */
+:root{
+  --bg:#f3f4f1; --paper:#ffffff; --ink:#15202b; --muted:#5d6872; --line:#d9ddd8;
+  --accent:#d9480f; --accent-ink:#ffffff; --ok:#2b8a3e; --lock:#a3aaa4; --warn:#b35c00; --soft:#fbe9df;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1418; --paper:#171e24; --ink:#e8ecef; --muted:#97a3ad; --line:#2a333b;
+  --accent:#ff6b2c; --accent-ink:#1a0d05; --ok:#51cf66; --lock:#4b565f; --warn:#ffa94d; --soft:#2c1c13; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1418; --paper:#171e24; --ink:#e8ecef; --muted:#97a3ad; --line:#2a333b;
+  --accent:#ff6b2c; --accent-ink:#1a0d05; --ok:#51cf66; --lock:#4b565f; --warn:#ffa94d; --soft:#2c1c13; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0;text-wrap:balance}
+h1{font-size:2.3rem;line-height:1}
+h2{font-size:1.35rem}
+.sub{color:var(--muted);margin:4px 0 0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.score{display:flex;gap:14px;font-size:.85rem;color:var(--muted)}
+.score b{display:block;font-family:var(--f-display);font-size:1.6rem;color:var(--ink);line-height:1}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.days button .d{font-family:var(--f-display);font-weight:700;font-size:1.05rem;text-transform:uppercase}
+.days button .n{font-size:.7rem;color:var(--muted)}
+.days button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days button[aria-pressed="true"] .n{color:var(--bg);opacity:.75}
+.days button.today .d::after{content:"•";color:var(--accent);margin-left:2px}
+.bar{height:4px;width:70%;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.now{background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.now .lbl{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;opacity:.85}
+.now h2{font-size:1.9rem;line-height:1.05}
+.now .motiv{font-size:1rem;font-weight:500}
+.now .late{background:rgba(0,0,0,.18);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.now .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 18px;cursor:pointer}
+.btn-main{background:var(--accent-ink);color:var(--accent)}
+.btn-ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.btn:focus-visible,.days button:focus-visible,.check:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.done-day{background:var(--paper);border:2px solid var(--ok);border-radius:14px;padding:18px}
+.list{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.step{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
+.step:first-child{border-top:0}
+.step .time{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);line-height:1.3}
+.step .body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.step .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step .title{font-weight:600}
+.step .note{color:var(--muted);font-size:.88rem}
+.step .why{font-size:.86rem;color:var(--ink);border-left:3px solid var(--accent);padding-left:8px}
+.tag{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;border-radius:4px;padding:1px 6px;font-weight:600;background:var(--soft);color:var(--accent)}
+.tag.prop{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:transparent;cursor:pointer;flex:none;display:grid;place-items:center;color:var(--accent-ink);font-size:14px}
+.step.is-done{opacity:.55}
+.step.is-done .check{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.is-locked .check{border-color:var(--lock);cursor:not-allowed}
+.step.is-locked .title{color:var(--muted)}
+.step.is-current{background:var(--soft)}
+ol.ladder{margin:4px 0 0;padding-left:20px;font-size:.88rem;display:flex;flex-direction:column;gap:2px}
+ol.ladder li::marker{font-family:var(--f-mono);color:var(--accent)}
+.water{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.water button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font-size:.7rem;color:var(--muted);font-family:var(--f-mono)}
+.water button.full{background:#1c7ed6;border-color:#1c7ed6;color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+label.n1{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted)}
+label.n1 input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.sec{background:var(--ink);color:var(--bg);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sec h2{color:var(--accent)}
+.sec p{margin:0}
+.sec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.foot{color:var(--muted);font-size:.8rem}
+.sync{margin:6px 0 0;font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lock);flex:none}
+.sync[data-s="ok"]::before{background:var(--ok)}
+.sync[data-s="slow"]::before,.sync[data-s="err"]::before{background:var(--warn)}
+@media (prefers-reduced-motion:no-preference){.now{transition:background .2s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Ma semaine</h1>
+      <p class="sub">Dans l'ordre. Tu coches une étape, la suivante s'ouvre.</p>
+      <p class="sync" id="sync" aria-live="polite"></p>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="wk">0%</b>semaine</div>
+      <div><b id="streak">0</b>jours parfaits d'affilée</div>
+    </div>
+  </header>
+
+  <nav class="days" id="days" aria-label="Jours de la semaine"></nav>
+
+  <section id="nowbox" aria-live="polite"></section>
+
+  <section class="card" id="extras"></section>
+
+  <section class="list" id="list" aria-label="Étapes du jour"></section>
+
+  <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-ghost" id="undo" type="button" style="color:var(--ink)">Annuler la dernière case cochée</button>
+    <button class="btn btn-ghost" id="demotiv" type="button" style="color:var(--accent)">Je me démotive</button>
+  </div>
+
+  <section class="sec" id="secbox" hidden>
+    <h2>Tu m'as demandé d'être sec. Le voilà.</h2>
+    <p>Tu as décidé ce planning à froid, quand tu avais la tête claire. Ce que tu ressens maintenant, c'est une émotion. Elle passe. Le planning reste.</p>
+    <ul>
+      <li><b>L'argent.</b> Tu dois gagner beaucoup d'argent. Personne ne viendra le faire à ta place. Chaque bloc ecom que tu sautes, c'est un test de moins, donc un winner de moins.</li>
+      <li><b>C'est maintenant que ça compte.</b> Continuer quand t'as envie, tout le monde sait faire. La différence se fait aujourd'hui, pas les jours faciles.</li>
+      <li><b>Ton corps.</b> Tu veux la meilleure condition physique et finir ta sèche. Une séance ratée ne se rattrape pas, un écart non plus.</li>
+      <li><b>La boxe.</b> Tu aimes ça, t'aimes dire que tu boxes, et ton niveau ne se garde pas tout seul.</li>
+      <li><b>Le temps.</b> C'est ta ressource la plus précieuse. Celle d'aujourd'hui, tu ne la récupères jamais.</li>
+    </ul>
+    <p><b>Ce que tu fais là, tout de suite :</b> un grand verre d'eau, 2 minutes debout, puis tu ouvres l'étape en cours et tu fais seulement les 10 premières minutes. Pas plus. Juste commencer.</p>
+    <button class="btn btn-main" id="secclose" type="button" style="align-self:flex-start;background:var(--accent);color:var(--accent-ink)">OK, j'y retourne</button>
+  </section>
+
+  <section class="card">
+    <h2>Règles fixes</h2>
+    <ul>
+      <li><b>Au lit à 23h00</b>, tous les soirs de semaine. Réveil 8h20.</li>
+      <li><b>Ordre des priorités ecom</b>, dans chaque bloc : 1 · pubs (chiffres, décision) → 2 · SAV → 3 · tâche n°1 du test en cours → 4 · recherche produit → 5 · formation. Tu ne passes pas au suivant tant que le précédent n'est pas fait.</li>
+      <li><b>3 L d'eau par jour</b>, soit 4 gourdes de 75 cl : 1 avant midi, 2 avant 16h, 3 avant la fin de la séance, 4 avant 21h30.</li>
+      <li><b>Sèche</b> : tu manges ce que tu as préparé. Rien d'autre.</li>
+      <li><b>Quand l'émotion monte</b> (envie de grignoter, de lâcher) : un verre d'eau, 10 minutes, puis retour à l'étape en cours.</li>
+      <li><b>Téléphone en mode concentration</b> pendant l'agence et les blocs ecom.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Les étapes marquées « ajout proposé » viennent de moi : tu les gardes ou tu me dis de les enlever. Ta progression est enregistrée sur ce téléphone, dans l'appli.</p>
+</div>
+
+<script>
+(function(){
+const M = {
+  wake:{l:"Réveil", w:"Même heure tous les jours : ton corps suit, ta journée aussi."},
+  taf:{l:"Agence", w:"Ton salaire finance tes tests. Tu le fais bien, puis tu passes à la suite."},
+  ecom:{l:"Ecom", w:"Tu dois gagner beaucoup d'argent. C'est quand la motivation baisse que continuer compte vraiment."},
+  salle:{l:"Salle", w:"Pour le corps : la meilleure condition physique, et la sèche jusqu'au bout."},
+  boxe:{l:"Boxe", w:"Tu aimes ça. Bon pour la santé et les calories, tu aimes dire que tu boxes, et tu gardes ton niveau."},
+  eat:{l:"Repas", w:"La sèche se gagne à table. Tu manges ce qui est prévu, sans te laisser avoir par l'émotion."},
+  prep:{l:"Prépa repas", w:"Repas prêt ce soir, aucun écart demain midi."},
+  care:{l:"Douche", w:"Tu coupes la journée. Après, c'est la dernière ligne droite."},
+  stretch:{l:"Étirements", w:"Récupération et souplesse : moins de blessures, de meilleures séances."},
+  rest:{l:"Détente", w:"Tu l'as méritée : tout le reste est fait."},
+  sleep:{l:"Sommeil", w:"Le temps de sommeil fait la séance et le cerveau de demain."},
+  travel:{l:"Trajet", w:"Tu pars à l'heure, tu arrives à l'heure."},
+  week:{l:"Semaine", w:"30 minutes ici te font gagner des heures dans la semaine."}
+};
+const LADDER = ["Pubs : chiffres Shopify du jour, décision (couper, garder, scaler)","SAV : réponses en attente","Tâche n°1 du test en cours (créas, site, offre)","Recherche du prochain produit","Formation"];
+const S = (t,e,c,title,o={}) => ({t,e,c,title,...o});
+const SEANCE = {2:"Pecs · triceps · épaules",3:"Dos · biceps",4:"Jambes · épaules"};
+
+function weekdayPlan(dow){
+  const seance = SEANCE[dow];
+  return [
+    S("08:20","08:30","wake","Réveil + grand verre d'eau"),
+    S("08:30","09:00","eat","Petit-déjeuner, sac prêt (repas, gourde, affaires de salle)"),
+    S("09:00","09:30","travel","Trajet"),
+    S("09:30","12:00","taf","Agence, matin",{note:"Gourde 1 finie avant midi."}),
+    S("12:00","12:30","eat","Déjeuner (ton repas préparé)"),
+    S("12:30","14:00","ecom","Bloc ecom profond · 1h30",{ladder:true,note:"Commence par la tâche n°1 notée hier soir."}),
+    S("14:00","18:00","taf","Agence, après-midi",{note:"Gourde 2 finie avant 16h."}),
+    S("18:15","19:30","salle","Salle : "+seance,{note:"Direct après le travail. Fin à 19h30 au plus tard. Gourde 3."}),
+    S("19:30","20:00","travel","Retour maison"),
+    S("20:00","20:30","eat","Dîner"),
+    S("20:30","20:50","prep","Repas de demain prêt"),
+    S("20:50","21:05","care","Douche"),
+    S("21:05","22:10","ecom","Bloc ecom du soir · 1h05",{ladder:true,n1:true,note:"Dernière étape : tu notes ta tâche n°1 de demain. Gourde 4 avant 21h30."}),
+    S("22:10","22:25","stretch","Étirements · 15 min"),
+    S("22:25","22:55","rest","Détente, sans travail"),
+    S("23:00","","sleep","Au lit")
+  ];
+}
+const PLAN = {
+  1:[
+    S("08:20","08:30","wake","Réveil + grand verre d'eau",{prop:true}),
+    S("09:30","12:30","ecom","Gros bloc ecom de la semaine · 3h",{prop:true,ladder:true,note:"Ta matinée libre : le meilleur créneau de la semaine pour avancer le test en cours."}),
+    S("12:30","13:15","eat","Déjeuner"),
+    S("13:15","14:00","travel","Préparation + trajet"),
+    S("14:00","18:00","taf","Agence",{note:"Gourdes 1 et 2."}),
+    S("18:00","18:20","ecom","Ecom rapide à l'agence · 20 min",{note:"Uniquement le point 1 : les pubs du jour."}),
+    S("18:30","20:30","boxe","Boxe",{note:"Gourde 3."}),
+    S("20:30","21:00","travel","Retour maison"),
+    S("21:00","21:30","eat","Dîner"),
+    S("21:30","21:50","prep","Repas de demain prêt"),
+    S("21:50","22:05","care","Douche"),
+    S("22:05","22:30","ecom","Ecom du soir · 25 min",{n1:true,note:"SAV, puis tu notes ta tâche n°1 de demain."}),
+    S("22:30","22:40","stretch","Étirements · 10 min"),
+    S("22:40","22:55","rest","Détente"),
+    S("23:00","","sleep","Au lit")
+  ],
+  2:weekdayPlan(2), 3:weekdayPlan(3), 4:weekdayPlan(4),
+  5:[
+    S("08:20","08:30","wake","Réveil + grand verre d'eau"),
+    S("08:30","09:00","eat","Petit-déjeuner, sac prêt (repas, gourde, affaires de boxe)"),
+    S("09:00","09:30","travel","Trajet"),
+    S("09:30","12:00","taf","Agence, matin",{note:"Gourde 1 finie avant midi."}),
+    S("12:00","12:30","eat","Déjeuner (ton repas préparé)"),
+    S("12:30","14:00","ecom","Bloc ecom profond · 1h30",{ladder:true}),
+    S("14:00","18:00","taf","Agence, après-midi",{note:"Gourde 2 finie avant 16h."}),
+    S("18:00","18:50","ecom","Formation ecom à l'agence · 50 min",{note:"Vidéos de formation, un peu de pratique si besoin. Pas de testing."}),
+    S("19:00","21:00","boxe","Boxe",{note:"Gourde 3."}),
+    S("21:00","21:30","travel","Retour maison"),
+    S("21:30","22:00","eat","Dîner"),
+    S("22:00","22:15","care","Douche",{note:"Pas de repas à préparer : samedi tu déjeunes chez toi."}),
+    S("22:15","22:35","ecom","Ecom du soir · 20 min",{note:"Pubs et SAV seulement."}),
+    S("22:35","22:45","stretch","Étirements · 10 min"),
+    S("22:45","22:55","rest","Détente"),
+    S("23:00","","sleep","Au lit")
+  ],
+  6:[
+    S("08:20","08:30","wake","Réveil + grand verre d'eau"),
+    S("08:30","09:00","eat","Petit-déjeuner",{note:"Pesée à jeun, une fois par semaine, toujours ce jour-là.",prop:true}),
+    S("09:00","09:30","travel","Trajet"),
+    S("09:30","12:00","taf","Agence"),
+    S("12:15","12:30","ecom","Coup d'œil pubs · 15 min",{prop:true,note:"Les pubs tournent aussi le week-end : tu regardes, tu décides, tu fermes."}),
+    S("12:30","","rest","Repos. Tu l'as gagné.")
+  ],
+  0:[
+    S("10:30","10:45","ecom","Coup d'œil pubs · 15 min",{prop:true}),
+    S("17:00","17:45","week","Préparer la semaine · 45 min",{prop:true,note:"Courses + repas de lundi et mardi d'avance. Tu choisis les 3 priorités ecom de la semaine. Ça libère 20 min chaque soir."}),
+    S("17:45","","rest","Repos")
+  ]
+};
+const ORDER = [1,2,3,4,5,6,0];
+const NAMES = {1:"Lun",2:"Mar",3:"Mer",4:"Jeu",5:"Ven",6:"Sam",0:"Dim"};
+
+/* Progression : 1 document par jour dans l'espace privé de l'utilisateur (db), copie locale en secours. */
+const FIELDS = ["done","water","n1","n1next"];
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+let days = {};
+try{ days = JSON.parse(lsGet("days:v2")||"{}") || {}; }catch(e){ days = {}; }
+try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); const m = /^(done|water|n1|n1next):(\d{4}-\d{2}-\d{2})$/.exec(k||"");
+  if(m){ const v = JSON.parse(localStorage.getItem(k)); days[m[2]] = days[m[2]]||{}; if(days[m[2]][m[1]]===undefined) days[m[2]][m[1]] = v; } } }catch(e){}
+const saveLocal = () => lsSet("days:v2", JSON.stringify(days));
+let col = null, ready = false; const dirty = new Set(), busy = new Set();
+const SYNC = {ok:"Sauvegardé en ligne : téléphone et ordi à jour", wait:"Connexion à ta sauvegarde…", slow:"Connexion lente : enregistré sur cet appareil, envoi dès que possible", err:"Pas de connexion : enregistré sur cet appareil", local:"Enregistré sur ce téléphone"};
+function setSync(s){ const el = document.getElementById("sync"); if(el){ el.textContent = SYNC[s]; el.dataset.s = s; } }
+async function flush(dt){
+  if(!col || !ready || busy.has(dt)) return; busy.add(dt);
+  try{ while(dirty.has(dt)){ dirty.delete(dt); const body = {}; FIELDS.forEach(f=>{ if(days[dt] && days[dt][f]!==undefined) body[f]=days[dt][f]; }); await col.doc(dt).set(body); } setSync("ok"); }
+  catch(e){ dirty.add(dt); setSync("err"); }
+  finally{ busy.delete(dt); }
+}
+const store = {
+  get(k,d){ const i = k.indexOf(":"); const f = k.slice(0,i), dt = k.slice(i+1); const v = days[dt] && days[dt][f]; return v===undefined ? d : v; },
+  set(k,v){ const i = k.indexOf(":"); const f = k.slice(0,i), dt = k.slice(i+1); days[dt] = Object.assign({}, days[dt]||{}, {[f]:v}); saveLocal(); dirty.add(dt); flush(dt); }
+};
+function mergeRemote(remote, queue){
+  new Set([...Object.keys(remote), ...Object.keys(days)]).forEach(dt=>{
+    const r = remote[dt]||{}, l = days[dt]||{};
+    const m = { done: Math.max(+r.done||0, +l.done||0), water: Math.max(+r.water||0, +l.water||0), n1: r.n1||l.n1||"", n1next: r.n1next||l.n1next||"" };
+    days[dt] = m;
+    if(queue && FIELDS.some(f=>(r[f]||0)!==(m[f]||0))) dirty.add(dt);
+  });
+  saveLocal();
+}
+async function startSync(){
+  try{
+    if(!window.claude || !window.claude.use){ setSync("local"); return; }
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    const uid = user ? await user.id() : null;
+    if(!db || !uid){ setSync("local"); return; }
+    col = db.collection("data/users/"+uid);
+    setSync("wait");
+    const timer = setTimeout(()=>{ if(!ready) setSync("slow"); }, 10000);
+    col.onSnapshot(snap=>{
+      const remote = {}; snap.docs.forEach(d=>{ if(d.exists) remote[d.id] = d.data(); });
+      if(!ready){
+        if(snap.metadata.fromCache){ mergeRemote(remote,false); render(); return; }
+        clearTimeout(timer); ready = true; mergeRemote(remote,true); render(); setSync("ok");
+        [...dirty].forEach(dt=>flush(dt)); return;
+      }
+      Object.keys(remote).forEach(dt=>{ if(!dirty.has(dt) && !busy.has(dt)) days[dt] = Object.assign({}, remote[dt]); });
+      saveLocal(); render();
+    }, ()=>{ clearTimeout(timer); setSync("err"); });
+  }catch(e){ setSync("local"); }
+}
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const today = new Date();
+const monday = new Date(today); monday.setHours(0,0,0,0); monday.setDate(today.getDate()-((today.getDay()+6)%7));
+function dateOf(dow){ const d = new Date(monday); d.setDate(monday.getDate()+((dow+6)%7)); return d; }
+let sel = today.getDay();
+
+function doneOf(dow){ return store.get("done:"+iso(dateOf(dow)),0); }
+function setDone(dow,n){ store.set("done:"+iso(dateOf(dow)),n); }
+function mins(t){ const [h,m]=t.split(":").map(Number); return h*60+m; }
+
+function renderDays(){
+  const nav = document.getElementById("days"); nav.innerHTML="";
+  ORDER.forEach(dow=>{
+    const b = document.createElement("button"); b.type="button";
+    b.setAttribute("aria-pressed", String(dow===sel));
+    if(dow===today.getDay()) b.classList.add("today");
+    const p = Math.round(100*doneOf(dow)/PLAN[dow].length);
+    b.innerHTML = '<span class="d">'+NAMES[dow]+'</span><span class="n mono">'+dateOf(dow).getDate()+'</span><span class="bar"><i style="width:'+p+'%"></i></span>';
+    b.addEventListener("click",()=>{ sel=dow; render(); });
+    nav.appendChild(b);
+  });
+}
+
+function renderNow(){
+  const box = document.getElementById("nowbox"); const plan = PLAN[sel]; const n = doneOf(sel);
+  if(n>=plan.length){
+    box.innerHTML = '<div class="done-day"><h2>Journée bouclée</h2><p class="sub">Tout est fait. C\'est comme ça qu\'on gagne une semaine.</p></div>'; return;
+  }
+  const s = plan[n]; const m = M[s.c];
+  let late = "";
+  if(sel===today.getDay()){
+    const now = today.getHours()*60+today.getMinutes();
+    let should = -1; plan.forEach((x,i)=>{ if(mins(x.t)<=now) should=i; });
+    if(should>n) late = '<div class="late">Il est '+String(today.getHours()).padStart(2,"0")+'h'+String(today.getMinutes()).padStart(2,"0")+' : tu devrais être sur « '+plan[should].title+' ». Termine celle-ci vite, ou coche ce qui est fait.</div>';
+  }
+  box.innerHTML = '<div class="now"><span class="lbl">Étape '+(n+1)+' sur '+plan.length+' · '+m.l+' · <span class="mono">'+s.t+(s.e?' → '+s.e:'')+'</span></span><h2>'+s.title+'</h2><div class="motiv">'+m.w+'</div>'+late+'<div class="btns"><button class="btn btn-main" id="go" type="button">C\'est fait</button></div></div>';
+  document.getElementById("go").addEventListener("click",()=>{ setDone(sel,n+1); render(); });
+}
+
+function renderExtras(){
+  const box = document.getElementById("extras"); const key = iso(dateOf(sel));
+  const w = store.get("water:"+key,0); const n1 = store.get("n1:"+key,"");
+  const prev = new Date(dateOf(sel)); prev.setDate(prev.getDate()-1); const fromYesterday = store.get("n1next:"+iso(prev),"");
+  box.innerHTML = '<h2>Aujourd\'hui</h2>'
+    + '<div class="water" aria-label="Gourdes de 75 cl"><span>Eau</span>'+[1,2,3,4].map(i=>'<button type="button" data-w="'+i+'" class="'+(i<=w?'full':'')+'" aria-label="Gourde '+i+'">'+(i*0.75).toFixed(2).replace(".",",")+'</button>').join("")+'<span class="mono" style="color:var(--muted);font-size:.8rem">'+(w*0.75).toFixed(2).replace(".",",")+' / 3 L</span></div>'
+    + '<label class="n1" for="n1in">Tâche n°1 ecom du jour'+(fromYesterday&&!n1?' (notée hier : « '+fromYesterday.replace(/</g,"&lt;")+' »)':'')+'<input id="n1in" type="text" placeholder="Une seule chose. La plus importante." value="'+(n1||fromYesterday).replace(/"/g,"&quot;")+'"></label>';
+  box.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>{ const i=+b.dataset.w; store.set("water:"+key, w===i?i-1:i); renderExtras(); }));
+  document.getElementById("n1in").addEventListener("change",e=>store.set("n1:"+key,e.target.value.trim()));
+}
+
+function renderList(){
+  const box = document.getElementById("list"); const plan = PLAN[sel]; const n = doneOf(sel); box.innerHTML="";
+  plan.forEach((s,i)=>{
+    const state = i<n?"is-done":(i===n?"is-current":"is-locked");
+    const el = document.createElement("div"); el.className="step "+state;
+    let extra = "";
+    if(s.ladder) extra += '<ol class="ladder">'+LADDER.map(x=>'<li>'+x+'</li>').join("")+'</ol>';
+    if(s.n1) extra += '<label class="n1" for="nx'+i+'">Tâche n°1 de demain<input id="nx'+i+'" type="text" placeholder="Écris-la avant de fermer l\'ordi" value="'+String(store.get("n1next:"+iso(dateOf(sel)),"")).replace(/"/g,"&quot;")+'"></label>';
+    el.innerHTML = '<div class="time">'+s.t+(s.e?'<br>'+s.e:'')+'</div><div class="body"><div class="row"><button class="check" type="button" aria-label="Cocher : '+s.title+'" '+(i===n?'':'disabled')+'>'+(i<n?'✓':'')+'</button><span class="title">'+s.title+'</span><span class="tag">'+M[s.c].l+'</span>'+(s.prop?'<span class="tag prop">ajout proposé</span>':'')+'</div>'+(s.note?'<div class="note">'+s.note+'</div>':'')+'<div class="why">'+M[s.c].w+'</div>'+extra+'</div>';
+    const c = el.querySelector(".check");
+    if(i===n) c.addEventListener("click",()=>{ setDone(sel,n+1); render(); });
+    const nx = el.querySelector("#nx"+i); if(nx) nx.addEventListener("change",e=>store.set("n1next:"+iso(dateOf(sel)),e.target.value.trim()));
+    box.appendChild(el);
+  });
+}
+
+function renderScore(){
+  let tot=0, d=0; ORDER.forEach(dow=>{ tot+=PLAN[dow].length; d+=Math.min(doneOf(dow),PLAN[dow].length); });
+  document.getElementById("wk").textContent = Math.round(100*d/tot)+"%";
+  let streak=0; const c = new Date(today); c.setHours(0,0,0,0);
+  if(store.get("done:"+iso(c),0) < PLAN[c.getDay()].length) c.setDate(c.getDate()-1);
+  for(let k=0;k<366;k++){ if(store.get("done:"+iso(c),0) >= PLAN[c.getDay()].length){ streak++; c.setDate(c.getDate()-1);} else break; }
+  document.getElementById("streak").textContent = streak;
+}
+
+function render(){ renderDays(); renderNow(); renderExtras(); renderList(); renderScore(); }
+document.getElementById("undo").addEventListener("click",()=>{ const n=doneOf(sel); if(n>0){ setDone(sel,n-1); render(); }});
+document.getElementById("demotiv").addEventListener("click",()=>{ const s=document.getElementById("secbox"); s.hidden=false; s.scrollIntoView({behavior:"smooth",block:"start"}); });
+document.getElementById("secclose").addEventListener("click",()=>{ document.getElementById("secbox").hidden=true; window.scrollTo({top:0,behavior:"smooth"}); });
+render();
+setSync("local");
+startSync();
+setInterval(()=>{ const t=new Date(); today.setTime(t.getTime()); renderNow(); }, 60000);
+})();
+</script>
+</body></html>

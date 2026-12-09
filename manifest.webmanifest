@@ -1,0 +1,1 @@
+{"name": "Ma semaine", "short_name": "Ma semaine", "start_url": "./", "display": "standalone", "background_color": "#f3f4f1", "theme_color": "#15202b", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}]}
